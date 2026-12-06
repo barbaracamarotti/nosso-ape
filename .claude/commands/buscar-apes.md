@@ -4,6 +4,12 @@ description: Confere os anúncios da página e busca apartamentos novos
 
 Faça a busca semanal de apartamentos descrita no CLAUDE.md. Escreva tudo em português do Brasil e sem travessões. <hoje> é a data de hoje no fuso America/Sao_Paulo, formato AAAA-MM-DD.
 
+## 0. Preparar o ambiente (nuvem do Claude Code, ambiente "nosso-ape")
+A secret key do Supabase não fica em variável: o proxy da nuvem coloca a chave no cabeçalho `apikey` sozinho. Antes de qualquer comando `node scripts/...`, rode:
+`export SUPABASE_URL=${SUPABASE_URL:-https://nqfvlhjhjvmudcytjxbm.supabase.co} SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY:-sb_secret_proxy-injected} NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1`
+(sem `NODE_USE_ENV_PROXY=1` o fetch do Node não passa pelo proxy e dá "fetch failed").
+Playwright: o Chromium já vem instalado na nuvem. Instale só o pacote na mesma versão do navegador, sem baixar navegador: `npm install --no-save --no-audit --no-fund playwright@$(node -p 'require("playwright/package.json").version')`. Não rode `npx playwright install`.
+
 ## 1. Ler o que já existe
 Rode `mkdir -p tmp && node scripts/db.mjs listar > tmp/atual.json` e leia o arquivo. O campo `estacoes` diz perto de quais estações buscar.
 
@@ -23,6 +29,10 @@ Nunca apague anúncio e nunca mude status, notas ou checklist. Quem decide são 
 
 ## 3. Buscar anúncios novos
 Critérios no CLAUDE.md. Faça buscas separadas por estação ou grupo de estações vizinhas, com o nome da estação na busca. Prefira QuintoAndar e Loft. Não repita anúncio que já existe (compare link e código).
+
+No QuintoAndar, o que funcionou (dezembro de 2026): abrir com Playwright `https://www.quintoandar.com.br/comprar/imovel/<bairro>-sao-paulo-sp-brasil/apartamento/2-quartos/de-150000-a-380000-venda` para cada bairro perto das estações (vila-prudente, parque-sao-lucas, vila-alpina, vila-ema, sapopemba, fazenda-da-juta, sao-mateus, jardim-colonial, vila-industrial, jardim-independencia, mooca, belem, tatuape, vila-carrao, penha-de-franca, vila-matilde, vila-guilhermina, vila-esperanca, cidade-patriarca, artur-alvim, vila-re, itaquera, vila-santa-clara, vila-zelina), rolar a página e pegar os links `/imovel/<código>/comprar/...`. Na página de cada anúncio, o `#__NEXT_DATA__` traz `salePrice`, `condoPrice`, `iptu`, `area`, `bedrooms`, `parkingSpaces`, rua, número do condomínio e `lat`/`lng`. O QuintoAndar responde 404 mesmo com anúncio no ar: vale o que a página mostra.
+Distância: use as coordenadas de `scripts/estacoes-coord.json`. Linha reta até a estação mais próxima x 1,4, arredondada para cima de 100 em 100 m, com `dist_fonte: "estimada"`. Acima de 1.500 m, fica de fora. Anúncio que diz "nunca habitado" ou "recém-inaugurado" não é usado: fica de fora.
+spimovel, vivareal, zapimoveis e imovelweb respondem 403 para o navegador da nuvem: trate como sem acesso, sem tentar contornar.
 
 Abra cada candidato. Se abriu e está no ar, `conferido: "<hoje>"`. Se o portal bloqueou, `conferido: null` e na obs "Não deu para abrir o anúncio; confirmar se segue no ar."
 
