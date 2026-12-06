@@ -10,6 +10,7 @@
 /* Placa amarela de VENDE-SE e etiquetas de chave de imobiliária */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5d5d5a,#a9a9a3);--line:light-dark(#e3e1da,#2c2d31);--card:light-dark(#fff,#1a1b1f);--sign:#ffcc00;--signink:#141414;--blue:light-dark(#1e3a8a,#8fb0ff);--warn:light-dark(#b42318,#ff8a7a);--ok:light-dark(#166534,#7ee2a0)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 h1,h3{font-stretch:112%;line-height:1.05;margin:0;text-wrap:balance}
@@ -72,6 +73,24 @@ textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);bo
 .stf summary{min-height:44px;display:flex;align-items:center}
 .stf .line label{min-height:40px}
 .stf .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.pctl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.pctl select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pkpis{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+.pkpi{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card);min-width:180px}
+.pkpi b{display:block;font-size:22px;font-weight:800;font-stretch:112%;line-height:1.15}
+.pkpi span{font-size:13px;color:var(--mute)}
+.pwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+.ptab th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ptab td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptab tr:last-child td{border-bottom:0}
+.ptab tbody tr:hover{background:light-dark(#f6f5f1,#22242a)}
+.ptab td.num,.ptab th.num{text-align:right}
+.pbar{display:flex;align-items:center;gap:8px;min-width:175px}
+.pbar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--blue);flex:none}
+.pbar b{font-weight:700}
+.pouco{font-size:12px;color:var(--mute);margin-left:6px}
 .quem{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:10}
 .quem[hidden]{display:none}
 .quem div{background:var(--card);border-radius:18px;padding:28px;display:grid;gap:14px;max-width:360px;width:100%;text-align:center}
@@ -84,11 +103,11 @@ textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);bo
   <h1>Nosso apê</h1>
   <p class="lead">Apartamentos usados de 2 quartos com vaga, até R$ 380 mil, até 1,5 km de uma estação das linhas 2-Verde, 15-Prata e 3-Vermelha na zona leste.</p>
   <p class="who" id="who"></p>
-  <div class="tabs" role="group" aria-label="Ver"><button id="tabTodos" type="button" aria-pressed="true">Todos os anúncios</button><button id="tabFav" type="button" aria-pressed="false">Favoritos</button></div>
+  <div class="tabs" role="group" aria-label="Ver"><button id="tabTodos" type="button" aria-pressed="true">Todos os anúncios</button><button id="tabFav" type="button" aria-pressed="false">Favoritos</button><button id="tabPainel" type="button" aria-pressed="false">Panorama</button></div>
   <div class="kpis" id="kpis"></div>
   <div class="chips" id="chips" role="group" aria-label="Filtrar por status"></div>
 </header>
-<section class="band bar">
+<section class="band bar" id="barra">
   <details class="stf" id="stf"><summary id="stsum">Estações: todas</summary>
     <p class="note">Marquem só as estações que interessam. A escolha fica guardada neste aparelho.</p>
     <div class="lines" id="stfil"></div>
@@ -103,7 +122,18 @@ textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);bo
   </select></label>
 </section>
 <div class="band" id="msg" style="padding-bottom:0"><p class="note">Carregando os anúncios…</p></div>
-<main class="band"><div class="grid" id="grid"></div></main>
+<main class="band" id="lista"><div class="grid" id="grid"></div></main>
+<section class="band" id="painel" hidden>
+  <h2 style="margin:0 0 6px;font-size:24px">Panorama das regiões</h2>
+  <p class="note" style="margin-bottom:14px">Só anúncios ativos: não estão fora do ar, não foram reportados e não estão como Indisponível ou Descartado. R$/m² é a média do preço dividido pela área. Menor R$/m² significa mais apartamento pelo mesmo dinheiro.</p>
+  <div class="pctl">
+    <label>Agrupar por<select id="pPor"><option value="estacao">Estação</option><option value="bairro">Bairro</option></select></label>
+    <label>Ordenar por<select id="pOrd"><option value="m2">Menor R$/m² médio</option><option value="n">Mais anúncios</option><option value="preco">Menor preço médio</option><option value="dist">Mais perto da estação</option></select></label>
+  </div>
+  <div class="pkpis" id="pkpis"></div>
+  <div class="pwrap"><table class="ptab"><thead><tr><th id="pCol">Estação</th><th class="num">Anúncios</th><th>R$/m² médio</th><th class="num">Preço médio</th><th class="num">Menor preço</th><th class="num">Área média</th><th class="num">Distância média</th></tr></thead><tbody id="pbody"></tbody></table></div>
+  <p class="note" style="margin-top:10px">Regiões com 1 ou 2 anúncios aparecem com "poucos dados": a média pode mudar muito com um apartamento só. Estação "provável" vem do bairro, quando o anúncio não dizia a estação.</p>
+</section>
 <div class="quem" id="quem" hidden><div role="dialog" aria-modal="true" aria-labelledby="quemt">
   <h2 id="quemt">Quem está usando?</h2>
   <p class="note">Fica guardado neste aparelho. Dá para trocar depois, no topo da página.</p>
@@ -155,7 +185,7 @@ const indisp=it=>it.removido?"saiu da lista em "+data(it.removido)+(it.motivo_re
 const estFiltroAtivo=()=>selEst.size>0&&selEst.size<ALL.length;
 
 function kpis(){
-  const act=items.filter(x=>!off(x.status||"novo")),cnt=k=>items.filter(x=>(x.status||"novo")===k).length;
+  const act=items.filter(ativo),cnt=k=>items.filter(x=>(x.status||"novo")===k).length;
   const min=act.map(x=>num(x.preco)).filter(x=>x!==null).sort((a,b)=>a-b)[0]??null;
   $("kpis").innerHTML=[[act.length,"anúncios ativos"],[cnt("gostei")+cnt("visitar"),"marcados para ver"],[items.filter(x=>x.fora_do_ar).length,"parecem fora do ar"],[min===null?"–":brl(min),"menor preço"]]
     .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
@@ -196,8 +226,36 @@ function card(it){
     <span class="saved msg"></span>
   </div></details></article>`;
 }
+const ativo=it=>!it.removido&&!it.reportado&&!it.fora_do_ar&&!off(it.status||"novo");
+const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function painel(){
+  const por=$("pPor").value,ord=$("pOrd").value,g=new Map();
+  $("pCol").textContent=por==="bairro"?"Bairro":"Estação";
+  for(const it of items.filter(ativo)){const k=por==="bairro"?(it.bairro||"(sem bairro)"):(estEf(it)||"(a confirmar)");
+    if(!g.has(k))g.set(k,[]);g.get(k).push(it)}
+  const rows=[...g].map(([k,l])=>({k,n:l.length,m2:med(l.map(pm2).filter(x=>x!==null)),preco:med(l.map(x=>num(x.preco)).filter(x=>x!==null)),
+    min:Math.min(...l.map(x=>num(x.preco)??9e9)),area:med(l.map(x=>num(x.m2)).filter(x=>x!==null)),dist:med(l.map(x=>num(x.distancia_m)).filter(x=>x!==null)),
+    lin:por==="bairro"?[...new Set(l.flatMap(x=>linhasDe(estEf(x))))]:linhasDe(k)}));
+  const key={m2:r=>r.m2??9e9,n:r=>-r.n,preco:r=>r.preco??9e9,dist:r=>r.dist??9e9}[ord];rows.sort((a,b)=>key(a)-key(b)||a.k.localeCompare(b.k));
+  const max=Math.max(...rows.map(r=>r.m2||0),1),fm2=v=>v===null?"?":brl(Math.round(v))+"/m²",fm=v=>v===null?"?":v<1000?Math.round(v)+" m":(v/1000).toFixed(1).replace(".",",")+" km";
+  const todos=items.filter(ativo),geral=med(todos.map(pm2).filter(x=>x!==null)),conf=rows.filter(r=>r.n>=3&&r.m2!==null).sort((a,b)=>a.m2-b.m2);
+  $("pkpis").innerHTML=[[todos.length,"anúncios ativos"],[fm2(geral),"R$/m² médio geral"],
+    [conf[0]?esc(conf[0].k):"–",conf[0]?`menor R$/m² com 3+ anúncios (${fm2(conf[0].m2)})`:"menor R$/m² com 3+ anúncios"],
+    [rows.length,por==="bairro"?"bairros com anúncio":"estações com anúncio"]]
+    .map(([v,l])=>`<div class="pkpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("pbody").innerHTML=rows.map(r=>`<tr title="${esc(r.k)}: ${r.n} anúncio(s), ${esc(fm2(r.m2))} em média">
+    <td>${r.lin.map(k=>`<span class="lt" style="background:${LN[k].c}">${k}</span>`).join("")}${esc(r.k)}${r.n<3?'<span class="pouco">poucos dados</span>':""}</td>
+    <td class="num">${r.n}</td>
+    <td><div class="pbar"><i style="width:${r.m2?Math.max(4,Math.round(100*r.m2/max)):0}px"></i><b>${esc(fm2(r.m2))}</b></div></td>
+    <td class="num">${r.preco===null?"?":brl(Math.round(r.preco))}</td><td class="num">${r.min>=9e9?"?":brl(r.min)}</td>
+    <td class="num">${r.area===null?"?":Math.round(r.area)+" m²"}</td><td class="num">${esc(fm(r.dist))}</td></tr>`).join("")||`<tr><td colspan="7">Nenhum anúncio ativo.</td></tr>`;
+}
 function render(){
   kpis();
+  $("tabPainel").setAttribute("aria-pressed",view==="painel");$("painel").hidden=view!=="painel";
+  $("lista").hidden=$("barra").hidden=$("chips").hidden=view==="painel";
+  if(view==="painel"){painel();$("tabTodos").setAttribute("aria-pressed",false);$("tabFav").setAttribute("aria-pressed",false);
+    $("who").innerHTML=eu?`Você está como <b>${esc(eu)}</b> <button type="button" id="troca">Trocar</button>`:"";return}
   const b=$("fb").value,o=$("ord").value;
   let list=view==="fav"?allItems.filter(x=>favDe(x).length&&(!fFav||favDe(x).includes(fFav))&&(!b||x.bairro===b))
     :items.filter(x=>(!fStatus||(x.status||"novo")===fStatus)&&(!b||x.bairro===b)&&(!estFiltroAtivo()||selEst.has(estEf(x))));
@@ -244,6 +302,8 @@ $("stall").addEventListener("click",()=>setEst(ALL));
 $("stnone").addEventListener("click",()=>setEst([]));
 $("tabTodos").addEventListener("click",()=>{view="todos";render()});
 $("tabFav").addEventListener("click",()=>{view="fav";render()});
+$("tabPainel").addEventListener("click",()=>{view="painel";render()});
+$("pPor").addEventListener("change",render);$("pOrd").addEventListener("change",render);
 const pedirEu=()=>{$("quem").hidden=false;$("quem").querySelector("button").focus()};
 $("quem").addEventListener("click",e=>{const p=e.target.dataset.eu;if(!p)return;eu=p;LS.set("eu",p);$("quem").hidden=true;render()});
 $("who").addEventListener("click",e=>{if(e.target.id==="troca")pedirEu()});

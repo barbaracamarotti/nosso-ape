@@ -6,6 +6,7 @@ Busca de apartamento da Bárbara e da namorada, Giovana, para comprar em março 
 - `index.html`: página pública (GitHub Pages) que lista os anúncios (menos os removidos). Na primeira visita pergunta quem está usando (Bárbara ou Giovana, guardado no aparelho). Cada uma marca favoritos (campo `favoritos`), e a aba Favoritos mostra os favoritos de cada uma, incluindo os que ficaram indisponíveis ou saíram da lista. O filtro de estações é por seleção (várias estações de várias linhas), guardado no aparelho. Lê e grava no Supabase com a chave anon de `config.js`. Mostra preço, R$/m², condomínio, estação, distância, rota a pé no Google Maps, status, anotações e checklist de visita. Filtros por status, linha, estação e bairro.
 - `supabase/schema.sql`: tabelas `imoveis` e `config`. A chave anon só pode mudar status, notas, checklist e localização; criar anúncio fica com a chave de serviço.
 - `scripts/db.mjs`: ponte com o Supabase (listar, aplicar resultado, importar). Usa `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`.
+- `scripts/planilha.py`: gera a planilha em `planilhas/` (aba por anúncio e resumos por estação e bairro, com fórmulas).
 - `scripts/conferir.mjs`: conferência opcional por print com Playwright. Os prints são temporários e apagados depois da leitura.
 - `.claude/commands/buscar-apes.md`: o comando `/buscar-apes`, que confere os anúncios e busca novos.
 
