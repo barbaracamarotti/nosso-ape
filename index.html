@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nosso apê: busca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Placa amarela de VENDE-SE e etiquetas de chave de imobiliária */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5d5d5a,#a9a9a3);--line:light-dark(#e3e1da,#2c2d31);--card:light-dark(#fff,#1a1b1f);--sign:#ffcc00;--signink:#141414;--blue:light-dark(#1e3a8a,#8fb0ff);--warn:light-dark(#b42318,#ff8a7a);--ok:light-dark(#166534,#7ee2a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1,h3{font-stretch:112%;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--sign);color:var(--signink)}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.lead{max-width:62ch;margin:10px 0 18px;font-size:17px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px}
+.kpi b{display:block;font-size:26px;font-stretch:112%;font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--signink);background:transparent;color:var(--signink);cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--signink);color:var(--sign)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-bottom:0}
+.bar label,.loc label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.bar select,.loc input,.loc select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.note{font-size:14px;color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 14px 14px;padding:30px 20px 18px;display:grid;gap:10px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.tag::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.tag.off{opacity:.55}
+.where{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.price{font-size:32px;font-weight:800;font-stretch:112%;line-height:1;white-space:nowrap}
+.price small{font-size:15px;font-weight:600;color:var(--mute);margin-left:8px}
+.spec{margin:0;font-size:15px}
+.st{font-size:14px;font-weight:600}.st.bad{color:var(--warn)}.st.good{color:var(--ok)}.st a{color:inherit}
+.lt{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;margin-right:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row select{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sign);color:var(--signink);font-weight:700;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.ficha{display:grid;gap:6px;font-size:15px;margin-top:6px}
+.flag{font-size:14px;color:var(--warn);margin:0}
+.saved{font-size:13px;color:var(--mute)}
+.chk,.loc{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.chk label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.chk input,.line input{width:20px;height:20px}
+textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+.lbtn{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--mute)}
+.params{border-top:1px solid var(--line)}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;margin-top:14px}
+.line h3{font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.line label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top band">
+  <h1>Nosso apê</h1>
+  <p class="lead">Apartamentos usados de 2 quartos com vaga, até R$ 380 mil, até 1,5 km de uma estação das linhas 2-Verde, 15-Prata e 3-Vermelha na zona leste.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por status"></div>
+</header>
+<section class="band bar">
+  <label>Linha<select id="fl"><option value="">Todas</option><option value="2">2-Verde</option><option value="15">15-Prata</option><option value="3">3-Vermelha</option></select></label>
+  <label>Estação<select id="fe"><option value="">Todas</option></select></label>
+  <label>Bairro<select id="fb"><option value="">Todos</option></select></label>
+  <label>Ordenar por<select id="ord">
+    <option value="preco">Menor preço</option>
+    <option value="m2">Menor preço por m²</option>
+    <option value="dist">Mais perto da estação</option>
+    <option value="novo">Mais recentes</option>
+  </select></label>
+</section>
+<div class="band" id="msg" style="padding-bottom:0"><p class="note">Carregando os anúncios…</p></div>
+<main class="band"><div class="grid" id="grid"></div></main>
+<section class="band params">
+  <details>
+    <summary>Estações da busca</summary>
+    <p class="note">A busca procura anúncios até 1,5 km das estações marcadas. A extensão da Linha 2 até a Penha ainda está em obras.</p>
+    <div class="lines" id="lines"></div>
+    <p class="row" style="margin-top:12px"><button class="go" id="savest" type="button">Salvar estações</button><span class="note" id="stmsg"></span></p>
+  </details>
+</section>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const ST=[["novo","Novo"],["gostei","Gostei"],["visitar","Visitar"],["visitado","Visitado"],["proposta","Proposta feita"],["descartado","Descartado"],["indisponivel","Indisponível"]];
+const CK=[["fotos","Fotos batem com o imóvel"],["agua","Sem infiltração ou mofo"],["sol","Sol e ventilação ok"],["cond","Pedir atas e boletos do condomínio"],["matricula","Pedir matrícula atualizada"],["debitos","Sem débitos de IPTU e condomínio"],["trajeto","Testar o trajeto até a estação a pé"]];
+const LN={"2":{n:"2-Verde",c:"#00875a",s:["Tamanduateí","Vila Prudente"]},
+"15":{n:"15-Prata",c:"#8a8d91",s:["Vila Prudente","Oratório","São Lucas","Camilo Haddad","Vila Tolstói","Vila União","Jardim Planalto","Sapopemba","Fazenda da Juta","São Mateus","Jardim Colonial"]},
+"3":{n:"3-Vermelha",c:"#d6262c",s:["Bresser-Mooca","Belém","Tatuapé","Carrão","Penha","Vila Matilde","Guilhermina-Esperança","Patriarca","Artur Alvim","Corinthians-Itaquera"]}};
+const ALL=[...new Set(Object.values(LN).flatMap(l=>l.s))];
+const BAI={"vila prudente":"Vila Prudente","parque da vila prudente":"Vila Prudente","vila zelina":"Vila Prudente","vila ema":"Oratório","parque são lucas":"São Lucas","são lucas":"São Lucas","vila tolstói":"Vila Tolstói","sapopemba":"Sapopemba","são mateus":"São Mateus","tamanduateí":"Tamanduateí","penha":"Penha","vila matilde":"Vila Matilde","tatuapé":"Tatuapé","carrão":"Carrão","vila carrão":"Carrão","belém":"Belém","brás":"Bresser-Mooca","mooca":"Bresser-Mooca","patriarca":"Patriarca","artur alvim":"Artur Alvim","itaquera":"Corinthians-Itaquera"};
+const FONTE={anuncio:"informada no anúncio",estimada:"estimada pela rua",manual:"conferida por vocês"};
+let items=[],estacoes=ALL,fStatus="",sb=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return v!==""&&v!==null&&v!==undefined&&isFinite(n)?n:null};
+const brl=n=>n===null?"?":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const data=d=>d?String(d).slice(0,10).split("-").reverse().join("/"):"";
+const linhasDe=e=>Object.keys(LN).filter(k=>LN[k].s.includes(e));
+const palpite=it=>BAI[String(it.bairro||"").toLowerCase().trim()]||"";
+const estEf=it=>it.estacao||palpite(it);
+const pm2=it=>num(it.preco)&&num(it.m2)?num(it.preco)/num(it.m2):null;
+const mapa=(it,est)=>{const o=encodeURIComponent([it.endereco,it.bairro,"São Paulo SP"].filter(Boolean).join(", "));
+  return est?`https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${encodeURIComponent("Estação "+est+" Metrô São Paulo")}&travelmode=walking`:`https://www.google.com/maps/search/?api=1&query=${o}`};
+const off=s=>["descartado","indisponivel"].includes(s);
+
+function kpis(){
+  const act=items.filter(x=>!off(x.status||"novo")),cnt=k=>items.filter(x=>(x.status||"novo")===k).length;
+  const min=act.map(x=>num(x.preco)).filter(x=>x!==null).sort((a,b)=>a-b)[0]??null;
+  $("kpis").innerHTML=[[act.length,"anúncios ativos"],[cnt("gostei")+cnt("visitar"),"marcados para ver"],[items.filter(x=>x.fora_do_ar).length,"parecem fora do ar"],[min===null?"–":brl(min),"menor preço"]]
+    .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("chips").innerHTML=[["","Todos",items.length],...ST.map(([k,l])=>[k,l,cnt(k)])].filter(c=>c[0]===""||c[2])
+    .map(([k,l,c])=>`<button class="chip" data-s="${esc(k)}" aria-pressed="${fStatus===k}">${esc(l)} · ${c}</button>`).join("");
+}
+function card(it){
+  const s=it.status||"novo",ck=it.checklist||{},d=num(it.distancia_m),est=it.estacao||"",ef=estEf(it),m=pm2(it);
+  const dist=d===null?"distância a confirmar":(d<1000?d+" m":(d/1000).toFixed(1).replace(".",",")+" km")+(FONTE[it.dist_fonte]?` (${FONTE[it.dist_fonte]})`:"");
+  const estTxt=est||(ef?`Provável: ${ef} (pelo bairro)`:"Estação a confirmar");
+  const link=String(it.link||"").startsWith("https://")?`<a class="go" href="${esc(it.link)}" target="_blank" rel="noopener">Ver anúncio</a>`:"";
+  return `<article class="tag${off(s)?" off":""}" data-id="${esc(it.id)}">
+  <div class="where"><span>${esc(it.bairro)}${it.endereco?" · "+esc(it.endereco):""}</span><span>${esc(it.fonte||"")}</span></div>
+  <div class="price">${brl(num(it.preco))}${m?`<small>${brl(m)}/m²</small>`:""}</div>
+  ${it.fora_do_ar?`<p class="flag">Parece fora do ar. Confiram e marquem como Indisponível se for o caso.</p>`:it.conferido?`<span class="saved">Conferido no ar em ${esc(data(it.conferido))}</span>`:""}
+  <p class="spec">${esc(it.m2??"?")} m² · ${esc(it.quartos??2)} quartos · ${esc(it.vagas??"?")} vaga · cond. ${num(it.cond)===null?"?":brl(num(it.cond))}${num(it.iptu)!==null?" · IPTU "+brl(num(it.iptu)):""}</p>
+  <div class="st ${d!==null&&d<=1500?"good":"bad"}">${linhasDe(ef).map(k=>`<span class="lt" style="background:${LN[k].c}">${k}</span>`).join("")}${esc(estTxt)} · ${esc(dist)} · <a href="${esc(mapa(it,ef))}" target="_blank" rel="noopener">ver rota a pé</a></div>
+  <div class="row"><select class="sts" aria-label="Status">${ST.map(([k,l])=>`<option value="${k}"${k===s?" selected":""}>${l}</option>`).join("")}</select>${link}</div>
+  <details><summary>Ficha</summary><div class="ficha">
+    ${it.obs?`<p class="note">${esc(it.obs)}</p>`:""}
+    <p class="note">Encontrado em ${esc(data(it.encontrado))}${it.contato?` · Contato: ${esc(it.contato)}`:""}</p>
+    <div class="loc"><b style="font-size:15px">Localização</b>
+      <label>Endereço<input class="le" value="${esc(it.endereco||"")}" placeholder="Rua e número, se o anunciante passar"></label>
+      <label>Estação<select class="ls"><option value="">A confirmar</option>${ALL.map(x=>`<option${x===ef?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+      <label>Distância a pé (m)<input class="ld" type="number" inputmode="numeric" step="50" value="${d??""}"></label>
+      <button class="lbtn lsave" type="button">Salvar localização</button>
+    </div>
+    <div class="chk">${CK.map(([k,l])=>`<label><input type="checkbox" data-k="${k}"${ck[k]?" checked":""}>${esc(l)}</label>`).join("")}</div>
+    <label class="note">Anotações da visita<textarea class="nt" placeholder="Contato do corretor, impressões, data da visita">${esc(it.notas||"")}</textarea></label>
+    <span class="saved msg"></span>
+  </div></details></article>`;
+}
+function render(){
+  kpis();
+  const b=$("fb").value,o=$("ord").value,l=$("fl").value,e=$("fe").value;
+  let list=items.filter(x=>(!fStatus||(x.status||"novo")===fStatus)&&(!b||x.bairro===b)&&(!l||linhasDe(estEf(x)).includes(l))&&(!e||estEf(x)===e));
+  const key={preco:x=>num(x.preco)??9e9,m2:x=>pm2(x)??9e9,dist:x=>num(x.distancia_m)??9e9,novo:x=>-(Date.parse(x.encontrado)||0)}[o];
+  list.sort((a,c)=>(off(a.status)-off(c.status))||key(a)-key(c));
+  $("grid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${items.length?"Nenhum anúncio com esse filtro.":"Ainda não há anúncios. Rodem /buscar-apes no Claude Code."}</div>`;
+  const bs=[...new Set(items.map(x=>x.bairro).filter(Boolean))].sort(),cur=$("fb").value;
+  $("fb").innerHTML=`<option value="">Todos</option>`+bs.map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join("");
+}
+function fillStations(){const l=$("fl").value,cur=$("fe").value,opts=l?LN[l].s:ALL;
+  $("fe").innerHTML=`<option value="">Todas</option>`+opts.map(s=>`<option${s===cur?" selected":""}>${esc(s)}</option>`).join("")}
+function fillLines(){const sel=new Set(estacoes);
+  $("lines").innerHTML=Object.entries(LN).map(([k,v])=>`<div class="line"><h3><span class="dot" style="background:${v.c}"></span>Linha ${esc(v.n)}</h3>
+  ${v.s.map(s=>`<label><input type="checkbox" data-st="${esc(s)}"${sel.has(s)?" checked":""}>${esc(s)}</label>`).join("")}</div>`).join("")}
+const msg=t=>{$("msg").innerHTML=t?`<p class="note">${esc(t)}</p>`:""};
+
+async function save(id,dados,el){
+  const out=el&&el.closest(".tag")?.querySelector(".msg");
+  if(!sb){if(out)out.textContent="Sem conexão com os dados.";return}
+  const {error}=await sb.from("imoveis").update(dados).eq("id",id);
+  if(out)out.textContent=error?"Não foi possível salvar agora.":"Salvo.";
+}
+async function carregar(){
+  const [{data:im,error:e1},{data:cf}]=await Promise.all([sb.from("imoveis").select("*"),sb.from("config").select("estacoes").eq("id","geral")]);
+  if(e1){msg("Não foi possível carregar os anúncios agora.");return}
+  items=im||[];if(cf&&cf[0])estacoes=cf[0].estacoes;msg("");fillLines();render();
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;fStatus=b.dataset.s;render()});
+$("fb").addEventListener("change",render);$("ord").addEventListener("change",render);$("fe").addEventListener("change",render);
+$("fl").addEventListener("change",()=>{fillStations();render()});
+$("grid").addEventListener("change",e=>{
+  const t=e.target,id=t.closest(".tag")?.dataset.id;if(!id)return;
+  if(t.classList.contains("sts"))save(id,{status:t.value},t);
+  else if(t.dataset.k){const it=items.find(x=>x.id===id);save(id,{checklist:{...(it&&it.checklist||{}),[t.dataset.k]:t.checked}},t)}
+});
+$("grid").addEventListener("focusout",e=>{const t=e.target;if(!t.classList.contains("nt"))return;
+  const id=t.closest(".tag").dataset.id,it=items.find(x=>x.id===id);if(it&&(it.notas||"")!==t.value)save(id,{notas:t.value},t)});
+$("grid").addEventListener("click",e=>{if(!e.target.classList.contains("lsave"))return;
+  const tg=e.target.closest(".tag"),d=num(tg.querySelector(".ld").value);
+  save(tg.dataset.id,{endereco:tg.querySelector(".le").value.trim(),estacao:tg.querySelector(".ls").value,distancia_m:d,dist_fonte:d===null?null:"manual"},e.target)});
+$("savest").addEventListener("click",async()=>{
+  const est=[...new Set([...$("lines").querySelectorAll("input:checked")].map(i=>i.dataset.st))];
+  if(!est.length){$("stmsg").textContent="Marquem pelo menos uma estação.";return}
+  const {error}=sb?await sb.from("config").update({estacoes:est}).eq("id","geral"):{error:1};
+  $("stmsg").textContent=error?"Não foi possível salvar agora.":`Salvo: ${est.length} estações na busca.`});
+
+fillStations();fillLines();render();
+const C=window.NOSSO_APE||{};
+if(!window.supabase||!C.SUPABASE_URL||C.SUPABASE_URL.includes("SEU-PROJETO")){msg("Falta configurar o Supabase em config.js.")}
+else{
+  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  carregar();
+  let t=null;const recarregar=()=>{clearTimeout(t);t=setTimeout(carregar,400)};
+  sb.channel("mudancas").on("postgres_changes",{event:"*",schema:"public",table:"imoveis"},recarregar)
+    .on("postgres_changes",{event:"*",schema:"public",table:"config"},recarregar).subscribe();
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "nosso-ape",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "listar": "node scripts/db.mjs listar",
+    "importar": "node scripts/db.mjs importar dados-iniciais.json"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
