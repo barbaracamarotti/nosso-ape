@@ -1,12 +1,11 @@
 // Ponte entre o Claude Code e o Supabase.
 // Uso:
-//   node scripts/db.mjs listar                      -> imprime anúncios e estações em JSON
-//   node scripts/db.mjs aplicar tmp/resultado.json  -> grava conferências e anúncios novos
+//   node scripts/db.mjs listar                       -> imprime anúncios e estações em JSON
+//   node scripts/db.mjs aplicar tmp/resultado.json   -> grava conferências e anúncios novos
 //   node scripts/db.mjs importar dados-iniciais.json -> carga inicial (só insere o que não existe)
-// Precisa das variáveis SUPABASE_URL e SUPABASE_SERVICE_KEY.
-// Regras garantidas aqui, não importa o que o resultado diga:
-//   nunca apaga anúncio; nunca mexe em status, notas e checklist;
-//   não mexe na localização quando dist_fonte é "manual".
+// Precisa das variáveis SUPABASE_URL e SUPABASE_SERVICE_KEY (a secret key, sb_secret_...).
+// Regras garantidas aqui: nunca apaga anúncio; nunca mexe em status, notas e checklist;
+// não mexe na localização quando dist_fonte é "manual".
 import { readFile } from "node:fs/promises";
 
 const URL_BASE = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
@@ -15,7 +14,10 @@ if (!URL_BASE || !KEY) {
   console.error("Faltam SUPABASE_URL e/ou SUPABASE_SERVICE_KEY nas variáveis de ambiente.");
   process.exit(1);
 }
-const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
+// Chaves novas (sb_...) não são JWT: vão só no cabeçalho apikey.
+const H = KEY.startsWith("sb_")
+  ? { apikey: KEY, "Content-Type": "application/json" }
+  : { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 
 async function rest(path, opts = {}) {
   const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
