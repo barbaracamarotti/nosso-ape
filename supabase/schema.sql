@@ -24,8 +24,18 @@ create table if not exists public.imoveis (
   notas       text default '',
   checklist   jsonb default '{}'::jsonb,
   obs         text default '',
+  reportado   date,                          -- vocês reportaram como indisponível pela página
+  removido    date,                          -- a busca tirou da lista depois do reporte (não apaga)
+  motivo_remocao text,
+  favoritos   text[] default '{}',           -- quem favoritou: Bárbara, Giovana
   atualizado  timestamptz default now()
 );
+
+-- Para quem já tinha criado a tabela antes desses campos existirem
+alter table public.imoveis add column if not exists reportado date;
+alter table public.imoveis add column if not exists removido date;
+alter table public.imoveis add column if not exists motivo_remocao text;
+alter table public.imoveis add column if not exists favoritos text[] default '{}';
 
 create table if not exists public.config (
   id       text primary key,
@@ -49,7 +59,7 @@ create policy "editar config" on public.config for update to anon, authenticated
 
 revoke insert, update, delete on public.imoveis from anon, authenticated;
 grant select on public.imoveis to anon, authenticated;
-grant update (status, notas, checklist, endereco, estacao, distancia_m, dist_fonte) on public.imoveis to anon, authenticated;
+grant update (status, notas, checklist, endereco, estacao, distancia_m, dist_fonte, reportado, favoritos) on public.imoveis to anon, authenticated;
 
 revoke insert, update, delete on public.config from anon, authenticated;
 grant select on public.config to anon, authenticated;
