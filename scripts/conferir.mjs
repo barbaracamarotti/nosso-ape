@@ -21,7 +21,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, loc
 const out = [];
 
 for (const it of imoveis) {
-  if (["descartado", "indisponivel"].includes(it.status)) continue;
+  if (["descartado", "indisponivel"].includes(it.status) || it.removido) continue;
   const r = { id: it.id, link: it.link, resultado: "sem_acesso", print: `tmp/prints/${it.id}.png`, motivo: "" };
   try {
     const resp = await page.goto(it.link, { waitUntil: "domcontentloaded", timeout: 30000 });

@@ -50,6 +50,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .chk label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
 .chk input,.line input{width:20px;height:20px}
 textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+.rep{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lbtn{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:14px}
 .empty{border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--mute)}
 .params{border-top:1px solid var(--line)}
@@ -134,6 +135,7 @@ function card(it){
   <p class="spec">${esc(it.m2??"?")} m² · ${esc(it.quartos??2)} quartos · ${esc(it.vagas??"?")} vaga · cond. ${num(it.cond)===null?"?":brl(num(it.cond))}${num(it.iptu)!==null?" · IPTU "+brl(num(it.iptu)):""}</p>
   <div class="st ${d!==null&&d<=1500?"good":"bad"}">${linhasDe(ef).map(k=>`<span class="lt" style="background:${LN[k].c}">${k}</span>`).join("")}${esc(estTxt)} · ${esc(dist)} · <a href="${esc(mapa(it,ef))}" target="_blank" rel="noopener">ver rota a pé</a></div>
   <div class="row"><select class="sts" aria-label="Status">${ST.map(([k,l])=>`<option value="${k}"${k===s?" selected":""}>${l}</option>`).join("")}</select>${link}</div>
+  <div class="rep">${it.reportado?`<p class="flag">Vocês reportaram como indisponível em ${esc(data(it.reportado))}. Sai da lista na próxima atualização.</p><button class="lbtn rdesf" type="button">Desfazer reporte</button>`:`<button class="lbtn rbtn" type="button">Reportar: imóvel indisponível</button>`}<span class="saved msg"></span></div>
   <details><summary>Ficha</summary><div class="ficha">
     ${it.obs?`<p class="note">${esc(it.obs)}</p>`:""}
     <p class="note">Encontrado em ${esc(data(it.encontrado))}${it.contato?` · Contato: ${esc(it.contato)}`:""}</p>
@@ -167,14 +169,15 @@ const msg=t=>{$("msg").innerHTML=t?`<p class="note">${esc(t)}</p>`:""};
 
 async function save(id,dados,el){
   const out=el&&el.closest(".tag")?.querySelector(".msg");
-  if(!sb){if(out)out.textContent="Sem conexão com os dados.";return}
+  if(!sb){if(out)out.textContent="Sem conexão com os dados.";return false}
   const {error}=await sb.from("imoveis").update(dados).eq("id",id);
   if(out)out.textContent=error?"Não foi possível salvar agora.":"Salvo.";
+  return !error;
 }
 async function carregar(){
   const [{data:im,error:e1},{data:cf}]=await Promise.all([sb.from("imoveis").select("*"),sb.from("config").select("estacoes").eq("id","geral")]);
   if(e1){msg("Não foi possível carregar os anúncios agora.");return}
-  items=im||[];if(cf&&cf[0])estacoes=cf[0].estacoes;msg("");fillLines();render();
+  items=(im||[]).filter(x=>!x.removido);if(cf&&cf[0])estacoes=cf[0].estacoes;msg("");fillLines();render();
 }
 
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;fStatus=b.dataset.s;render()});
@@ -187,6 +190,12 @@ $("grid").addEventListener("change",e=>{
 });
 $("grid").addEventListener("focusout",e=>{const t=e.target;if(!t.classList.contains("nt"))return;
   const id=t.closest(".tag").dataset.id,it=items.find(x=>x.id===id);if(it&&(it.notas||"")!==t.value)save(id,{notas:t.value},t)});
+const hoje=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"America/Sao_Paulo"});
+$("grid").addEventListener("click",async e=>{
+  const t=e.target;if(!t.classList.contains("rbtn")&&!t.classList.contains("rdesf"))return;
+  const id=t.closest(".tag").dataset.id,it=items.find(x=>x.id===id),v=t.classList.contains("rbtn")?hoje():null;
+  if(v&&!confirm("Reportar este imóvel como indisponível? Ele sai da lista na próxima atualização."))return;
+  if(await save(id,{reportado:v},t)){if(it)it.reportado=v;render()}});
 $("grid").addEventListener("click",e=>{if(!e.target.classList.contains("lsave"))return;
   const tg=e.target.closest(".tag"),d=num(tg.querySelector(".ld").value);
   save(tg.dataset.id,{endereco:tg.querySelector(".le").value.trim(),estacao:tg.querySelector(".ls").value,distancia_m:d,dist_fonte:d===null?null:"manual"},e.target)});

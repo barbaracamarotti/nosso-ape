@@ -1,11 +1,12 @@
 // Ponte entre o Claude Code e o Supabase.
 // Uso:
 //   node scripts/db.mjs listar                       -> imprime anúncios e estações em JSON
-//   node scripts/db.mjs aplicar tmp/resultado.json   -> grava conferências e anúncios novos
+//   node scripts/db.mjs aplicar tmp/resultado.json   -> grava conferências, remoções reportadas e anúncios novos
 //   node scripts/db.mjs importar dados-iniciais.json -> carga inicial (só insere o que não existe)
 // Precisa das variáveis SUPABASE_URL e SUPABASE_SERVICE_KEY (a secret key, sb_secret_...).
 // Regras garantidas aqui: nunca apaga anúncio; nunca mexe em status, notas e checklist;
-// não mexe na localização quando dist_fonte é "manual".
+// não mexe na localização quando dist_fonte é "manual"; só tira da lista (campo removido)
+// anúncio que elas reportaram pela página (campo reportado).
 import { readFile } from "node:fs/promises";
 
 const URL_BASE = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
@@ -50,7 +51,7 @@ async function inserir(lista) {
 
 async function aplicar(arquivo) {
   const res = JSON.parse(await readFile(arquivo, "utf8"));
-  const atuais = Object.fromEntries((await rest("imoveis?select=id,dist_fonte")).map(x => [x.id, x]));
+  const atuais = Object.fromEntries((await rest("imoveis?select=id,dist_fonte,reportado,removido")).map(x => [x.id, x]));
   let conf = 0;
   for (const a of res.atualizacoes || []) {
     const cur = atuais[a.id];
@@ -61,8 +62,17 @@ async function aplicar(arquivo) {
     await rest(`imoveis?id=eq.${encodeURIComponent(a.id)}`, { method: "PATCH", body: JSON.stringify(dados) });
     conf++;
   }
+  let rem = 0;
+  for (const r of res.remocoes || []) {
+    const cur = atuais[r.id];
+    if (!cur || !cur.reportado || cur.removido) continue; // só sai da lista o que elas reportaram
+    const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+    await rest(`imoveis?id=eq.${encodeURIComponent(r.id)}`, { method: "PATCH",
+      body: JSON.stringify({ removido: hoje, motivo_remocao: String(r.motivo_remocao || "Reportado por vocês.") }) });
+    rem++;
+  }
   const novos = await inserir(res.novos || []);
-  console.log(`Atualizados: ${conf}. Novos inseridos: ${novos}.`);
+  console.log(`Atualizados: ${conf}. Removidos da lista (reportados): ${rem}. Novos inseridos: ${novos}.`);
 }
 
 const [cmd, arq] = process.argv.slice(2);
