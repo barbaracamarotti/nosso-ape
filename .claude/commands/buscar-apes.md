@@ -25,7 +25,7 @@ Classifique cada anúncio:
 - Fora do ar (removido, vendido, 404, redireciona para busca): `{"id": ..., "fora_do_ar": true, "obs": "<obs atual> Parece fora do ar em <hoje>."}`
 - Sem acesso: não inclua nada.
 
-Nunca apague anúncio e nunca mude status, notas ou checklist. Quem decide são elas.
+Nunca apague anúncio e nunca mude status, notas, checklist ou favoritos. Quem decide são elas.
 
 ## 2b. Tirar da lista os que elas reportaram
 Para cada anúncio com `reportado` preenchido e `removido` vazio: abra o link (Playwright ou WebFetch) e veja se ainda está no ar. Ele sai da lista em qualquer caso, porque a decisão é delas. Inclua em `remocoes`:
