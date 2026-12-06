@@ -23,7 +23,7 @@ Sem Playwright, abra cada link com WebFetch. Se o portal bloquear, busque na web
 Classifique cada anúncio:
 - No ar: `{"id": ..., "conferido": "<hoje>", "fora_do_ar": false}`. Se o preço mudou, inclua `preco` e uma `obs` dizendo "Preço mudou de X para Y em <hoje>."
 - Fora do ar (removido, vendido, 404, redireciona para busca): `{"id": ..., "fora_do_ar": true, "obs": "<obs atual> Parece fora do ar em <hoje>."}`
-- Sem acesso: não inclua nada.
+- Sem acesso: não inclua nada. (o `conferido` fica como estava, e a página mostra a etiqueta "Não verificado").
 
 Nunca apague anúncio e nunca mude status, notas, checklist ou favoritos. Quem decide são elas.
 
