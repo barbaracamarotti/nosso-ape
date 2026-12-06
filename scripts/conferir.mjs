@@ -9,7 +9,8 @@ import { chromium } from "playwright";
 const SINAIS_FORA = [
   "anúncio indisponível", "anuncio indisponivel", "não está mais disponível", "nao esta mais disponivel",
   "imóvel vendido", "imovel vendido", "anúncio removido", "anuncio removido", "anúncio expirado",
-  "este imóvel não está disponível", "página não encontrada", "pagina nao encontrada", "não encontramos"
+  "este imóvel não está disponível", "página não encontrada", "pagina nao encontrada", "não encontramos",
+  "imóvel desativado", "imóvel indisponível"
 ];
 const SINAIS_BLOQUEIO = ["captcha", "verify you are human", "access denied", "acesso negado", "cloudflare", "are you a robot"];
 
@@ -28,9 +29,11 @@ for (const it of imoveis) {
     await page.screenshot({ path: r.print });
     const txt = (await page.innerText("body").catch(() => "")).toLowerCase();
     const st = resp ? resp.status() : 0;
-    if (st === 404 || st === 410 || SINAIS_FORA.some(s => txt.includes(s))) { r.resultado = "fora_do_ar"; r.motivo = `status ${st}`; }
+    // O QuintoAndar responde 404 mesmo com o anúncio no ar: preço visível vale mais que o status.
+    const mostraPreco = /r\$\s?\d/.test(txt);
+    if (SINAIS_FORA.some(s => txt.includes(s)) || ((st === 404 || st === 410) && !mostraPreco)) { r.resultado = "fora_do_ar"; r.motivo = `status ${st}`; }
     else if (st === 403 || st === 429 || SINAIS_BLOQUEIO.some(s => txt.includes(s))) { r.resultado = "sem_acesso"; r.motivo = `bloqueio, status ${st}`; }
-    else if (/r\$\s?\d/.test(txt)) { r.resultado = "no_ar"; r.motivo = "mostra preço"; }
+    else if (mostraPreco) { r.resultado = "no_ar"; r.motivo = st === 200 ? "mostra preço" : `mostra preço (status ${st})`; }
     else { r.resultado = "duvida"; r.motivo = `status ${st}, sem preço visível`; }
     if (page.url() !== it.link && !page.url().includes(it.id.split("-").pop())) { r.resultado = "duvida"; r.motivo += "; redirecionou para " + page.url(); }
   } catch (e) { r.motivo = e.message.slice(0, 120); }
