@@ -125,6 +125,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 .c-top div{flex:1}
 .c-bairro{display:block;font-weight:800;font-size:16px;line-height:1.25}
 .c-end{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.c-nv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--bg);background:var(--warn);padding:2px 9px;border-radius:999px;margin:6px 0 0 6px;white-space:nowrap;animation:pipocar .5s var(--spring) both}
 .c-fonte{display:inline-block;font-size:11px;font-weight:700;color:var(--mute);background:var(--soft);padding:2px 8px;border-radius:999px;margin-top:6px;white-space:nowrap}
 .fav{position:relative;width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--mute);cursor:pointer;
   transition:transform .15s var(--ease),color .25s,background .25s,border-color .25s}
@@ -154,6 +155,12 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 .c-est a svg{width:14px;height:14px}
 .lt{display:inline-grid;place-items:center;min-width:24px;height:20px;font-size:11px;font-weight:800;padding:0 6px;border-radius:999px;color:#fff}
 .pfav{display:flex;flex-wrap:wrap;gap:6px}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.extras li{font-size:12px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,transparent);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.fim{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.fim h4{font-size:14px;margin:12px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .chip{min-height:36px;font-size:13px;padding:0 12px}
 .pfav span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--p) 12%,var(--card));color:var(--ink);animation:pipocar .4s var(--spring) both}
 .pfav span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}
 .nota{font-size:13px;color:var(--mute);margin:0;display:flex;align-items:center;gap:6px}
@@ -323,6 +330,13 @@ details.ficha[open] .fic{animation:descer .3s var(--ease)}
         <div class="lines" id="stfil"></div>
         <div class="acts"><button class="btn mini" id="stall" type="button">Marcar todas</button><button class="btn mini" id="stnone" type="button">Desmarcar todas</button></div>
       </div>
+      <div class="fim" id="fim">
+        <h3>Imóvel</h3>
+        <h4>Quartos</h4><div class="opts" data-g="q"></div>
+        <h4>Banheiros</h4><div class="opts" data-g="b"></div>
+        <h4>Precisa ter</h4><div class="opts" data-g="x"></div>
+        <p class="note" style="margin-top:8px">Banheiros e itens vêm do QuintoAndar e da Loft. Anúncio de outro site, sem essa informação, some quando um desses filtros está ligado.</p>
+      </div>
       <label class="lbl" style="margin-top:14px">Bairro<select id="fb"><option value="">Todos</option></select></label>
     </div>
     <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
@@ -384,6 +398,18 @@ let items=[],allItems=[],estacoes=ALL,fStatus="",sb=null,view="todos",fFav="",an
 const LS={get:(k,d)=>{try{const v=localStorage.getItem("nossoape."+k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem("nossoape."+k,JSON.stringify(v))}catch{}}};
 let eu=PESSOAS.includes(LS.get("eu",""))?LS.get("eu",""):"";
 let selEst=new Set(LS.get("estacoes",null)||[]);
+/* Filtro do imóvel: quartos, banheiros e itens obrigatórios (guardado no aparelho) */
+const EXTRAS=["Sacada","Suíte","Elevador","Piscina","Churrasqueira","Academia","Salão de festas","Playground","Portaria 24h","Armários planejados","Ar-condicionado"];
+let fIm=Object.assign({q:"",b:"",x:[]},LS.get("imovel",{}));
+const extrasDe=it=>[...(num(it.suites)>0?["Suíte"]:[]),...(Array.isArray(it.extras)?it.extras:[])];
+const passaImovel=it=>{const q=num(it.quartos)??2,bn=num(it.banheiros),ex=extrasDe(it);
+  return (!fIm.q||(fIm.q==="2"?q===2:q>=3))&&(!fIm.b||(bn!==null&&bn>=2))&&fIm.x.every(k=>ex.includes(k))};
+const nImovel=()=>(fIm.q?1:0)+(fIm.b?1:0)+fIm.x.length;
+function fillImovel(){
+  const g={q:[["","Todos"],["2","2 quartos"],["3","3 ou mais"]],b:[["","Todos"],["2","2 ou mais"]]};
+  for(const k of ["q","b"])document.querySelector(`#fim [data-g=${k}]`).innerHTML=g[k].map(([v,l])=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${fIm[k]===v}">${l}</button>`).join("");
+  document.querySelector("#fim [data-g=x]").innerHTML=EXTRAS.map(v=>`<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${fIm.x.includes(v)}">${esc(v)}</button>`).join("");
+}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=Number(v);return v!==""&&v!==null&&v!==undefined&&isFinite(n)?n:null};
@@ -404,6 +430,8 @@ const favDe=it=>Array.isArray(it.favoritos)?it.favoritos.filter(p=>PESSOAS.inclu
 const indisp=it=>it.removido?"saiu da lista em "+data(it.removido):
   it.status==="indisponivel"?"marcado como Indisponível":it.status==="descartado"?"marcado como Descartado":
   it.reportado?"reportado em "+data(it.reportado):it.fora_do_ar?"parece fora do ar":"";
+/* Não verificado: a busca semanal não conseguiu abrir o anúncio (site bloqueia robôs) ou faz mais de 9 dias que não confere */
+const naoVerif=it=>!it.removido&&!it.fora_do_ar&&(!it.conferido||(Date.now()-new Date(it.conferido+"T12:00:00"))/864e5>9);
 const estFiltroAtivo=()=>selEst.size>0&&selEst.size<ALL.length;
 const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -434,7 +462,7 @@ function kpis(){
   if(animar)contar($("kpis"));
   const chips=view==="fav"
     ?[["","Todos",fv.length,""],...PESSOAS.map(p=>[p,p,fv.filter(x=>favDe(x).includes(p)).length,COR[p]])].map(([k,l,c,p],i)=>`<button class="chip" style="--i:${i}${p?";--p:"+p:""}" data-f="${esc(k)}" aria-pressed="${fFav===k}">${p?'<span class="pd"></span>':""}${esc(l)}<i>${c}</i></button>`)
-    :[["","Todos",items.length],...ST.map(([k,l])=>[k,l,cnt(k)])].filter(c=>c[0]===""||c[2]).map(([k,l,c],i)=>`<button class="chip" style="--i:${i}" data-s="${esc(k)}" aria-pressed="${fStatus===k}">${esc(l)}<i>${c}</i></button>`);
+    :[["","Todos",items.length],["_nv","Não verificados",items.filter(naoVerif).length],...ST.map(([k,l])=>[k,l,cnt(k)])].filter(c=>c[0]===""||c[2]).map(([k,l,c],i)=>`<button class="chip" style="--i:${i}" data-s="${esc(k)}" aria-pressed="${fStatus===k}">${esc(l)}<i>${c}</i></button>`);
   $("chips").innerHTML=chips.join("");$("chips").classList.toggle("anim",animar);
 }
 
@@ -442,19 +470,20 @@ function card(it,i){
   const s=it.status||"novo",ck=it.checklist||{},d=num(it.distancia_m),est=it.estacao||"",ef=estEf(it),m=pm2(it);
   const link=String(it.link||"").startsWith("https://")?`<a class="btn pri" href="${esc(it.link)}" target="_blank" rel="noopener">Ver anúncio${IC.seta}</a>`:"";
   const fv=favDe(it),meu=eu&&fv.includes(eu),ind=indisp(it);
-  const pills=[num(it.m2)!==null?it.m2+" m²":null,(it.quartos??2)+" quartos",num(it.vagas)!==null?it.vagas+(it.vagas>1?" vagas":" vaga"):null,
+  const pills=[num(it.m2)!==null?it.m2+" m²":null,(it.quartos??2)+" quartos",num(it.banheiros)!==null?it.banheiros+(it.banheiros>1?" banheiros":" banheiro"):null,num(it.vagas)!==null?it.vagas+(it.vagas>1?" vagas":" vaga"):null,
     "Cond. "+(num(it.cond)===null?"?":brl(num(it.cond))),num(it.iptu)!==null?"IPTU "+brl(num(it.iptu)):null].filter(Boolean);
   const estNome=est?esc(est):ef?`${esc(ef)} <small>(provável, pelo bairro)</small>`:"Estação a confirmar";
   return `<article class="card${off(s)||it.removido?" off":""}" data-id="${esc(it.id)}" style="--i:${i}">
-  <div class="c-top"><div><span class="c-bairro">${esc(it.bairro||"Bairro a confirmar")}</span>${it.endereco?`<span class="c-end">${esc(it.endereco)}</span>`:""}<span class="c-fonte">${esc(it.fonte||"")}</span></div>
+  <div class="c-top"><div><span class="c-bairro">${esc(it.bairro||"Bairro a confirmar")}</span>${it.endereco?`<span class="c-end">${esc(it.endereco)}</span>`:""}<span class="c-fonte">${esc(it.fonte||"")}</span>${naoVerif(it)?'<span class="c-nv">Não verificado</span>':""}</div>
     ${eu?`<button class="fav" type="button" aria-pressed="${!!meu}" aria-label="${meu?"Tirar dos favoritos":"Favoritar"}">${IC.star}</button>`:""}</div>
   ${view==="fav"?`<p class="disp ${ind?"nao":"sim"}">${ind?"Indisponível: "+esc(ind):"Disponível"}</p>`:""}
   <div class="c-preco"><b>${brl(num(it.preco))}</b>${m?`<span>${brl(m)}/m²</span>`:""}</div>
   <ul class="pills">${pills.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
   <div class="c-est"><div class="e1">${badges(ef)}${estNome}</div>
     <div class="e2"><span class="${d!==null&&d<=1500?"bom":"ruim"}">${d===null?"distância a confirmar":metros(d)+" a pé"}${FONTE[it.dist_fonte]?` <small>(${FONTE[it.dist_fonte]})</small>`:""}</span><a href="${esc(mapa(it,ef))}" target="_blank" rel="noopener">Rota a pé${IC.seta}</a></div></div>
+  ${extrasDe(it).length?`<ul class="extras">${extrasDe(it).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
   ${fv.length?`<div class="pfav">${fv.map(p=>`<span style="--p:${COR[p]}">Favorito da ${esc(p)}</span>`).join("")}</div>`:""}
-  ${it.fora_do_ar?`<p class="flag">Parece fora do ar. Confiram e marquem como Indisponível se for o caso.</p>`:it.conferido?`<p class="nota">${IC.ok}Conferido no ar em ${esc(data(it.conferido))}</p>`:""}
+  ${it.fora_do_ar?`<p class="flag">Parece fora do ar. Confiram e marquem como Indisponível se for o caso.</p>`:naoVerif(it)?`<p class="flag">A busca não conseguiu conferir este anúncio${it.conferido?" desde "+esc(data(it.conferido)):""}. Pode já ter saído do ar: abram o anúncio e, se sumiu, toquem em Reportar.</p>`:it.conferido?`<p class="nota">${IC.ok}Conferido no ar em ${esc(data(it.conferido))}</p>`:""}
   <div class="c-acoes"><select class="sts" aria-label="Status">${ST.map(([k,l])=>`<option value="${k}"${k===s?" selected":""}>${l}</option>`).join("")}</select>${link}</div>
   ${it.removido?"":`<div class="rep">${it.reportado?`<p class="flag">Reportado como indisponível em ${esc(data(it.reportado))}. Sai da lista na próxima atualização.</p><button class="btn mini rdesf" type="button">Desfazer reporte</button>`:`<button class="txtbtn rbtn" type="button">${IC.flag}Reportar: imóvel indisponível</button>`}</div>`}
   <details class="ficha"><summary>Ficha e visita${IC.baixo}</summary><div class="fic">
@@ -510,9 +539,9 @@ function render(){
   kpis();
   const b=$("fb").value,o=$("ord").value;
   $("stf").hidden=view==="fav";
-  const nf=(view!=="fav"&&estFiltroAtivo()?1:0)+(b?1:0);$("nfil").hidden=!nf;$("nfil").textContent=nf;
-  let list=view==="fav"?allItems.filter(x=>favDe(x).length&&(!fFav||favDe(x).includes(fFav))&&(!b||x.bairro===b))
-    :items.filter(x=>(!fStatus||(x.status||"novo")===fStatus)&&(!b||x.bairro===b)&&(!estFiltroAtivo()||selEst.has(estEf(x))));
+  const nf=(view!=="fav"&&estFiltroAtivo()?1:0)+(b?1:0)+nImovel();$("nfil").hidden=!nf;$("nfil").textContent=nf;
+  let list=view==="fav"?allItems.filter(x=>favDe(x).length&&(!fFav||favDe(x).includes(fFav))&&(!b||x.bairro===b)&&passaImovel(x))
+    :items.filter(x=>(!fStatus||(fStatus==="_nv"?naoVerif(x):(x.status||"novo")===fStatus))&&(!b||x.bairro===b)&&passaImovel(x)&&(!estFiltroAtivo()||selEst.has(estEf(x))));
   const key={preco:x=>num(x.preco)??9e9,m2:x=>pm2(x)??9e9,dist:x=>num(x.distancia_m)??9e9,novo:x=>-(Date.parse(x.encontrado)||0)}[o];
   list.sort((a,c)=>(off(a.status)-off(c.status))||key(a)-key(c));
   $("vsub").textContent=list.length+(list.length===1?" imóvel":" imóveis");
@@ -554,6 +583,10 @@ async function carregar(){
 
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;trocar(()=>{if(b.dataset.f!==undefined)fFav=b.dataset.f;else fStatus=b.dataset.s})});
 $("fb").addEventListener("change",()=>trocar(()=>{}));$("ord").addEventListener("change",()=>trocar(()=>{}));
+$("fim").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const g=c.parentElement.dataset.g,v=c.dataset.v;
+  if(g==="x")fIm.x=fIm.x.includes(v)?fIm.x.filter(y=>y!==v):[...fIm.x,v];else fIm[g]=v;
+  LS.set("imovel",fIm);fillImovel();trocar(()=>{})});
+fillImovel();
 $("btnFiltros").addEventListener("click",()=>{const f=$("filtros"),abrir=f.hidden;f.hidden=!abrir;$("btnFiltros").setAttribute("aria-expanded",abrir)});
 $("stfil").addEventListener("change",e=>{const t=e.target,cur=new Set(estFiltroAtivo()?[...selEst].filter(x=>ALL.includes(x)):ALL);
   if(t.checked)cur.add(t.dataset.fe);else cur.delete(t.dataset.fe);setEst([...cur])});

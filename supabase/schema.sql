@@ -10,6 +10,9 @@ create table if not exists public.imoveis (
   preco       numeric,
   m2          numeric,
   quartos     int,
+  banheiros   int,
+  suites      int,
+  extras      text[] default '{}',          -- Sacada, Elevador, Piscina... (o que o anúncio informa)
   vagas       int,
   cond        numeric,
   iptu        numeric,
