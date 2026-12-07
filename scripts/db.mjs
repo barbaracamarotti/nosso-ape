@@ -20,15 +20,36 @@ const H = KEY.startsWith("sb_")
   ? { apikey: KEY, "Content-Type": "application/json" }
   : { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 
+// Se o SQL de supabase/atualizacao-banheiros.sql ainda não foi rodado, grava sem esses campos.
+const CAMPOS_EXTRAS = ["banheiros","suites","extras"];
+let semExtras = false;
+const tiraExtras = body => {
+  const tira = o => Object.fromEntries(Object.entries(o).filter(([k]) => !CAMPOS_EXTRAS.includes(k)));
+  const d = JSON.parse(body); return JSON.stringify(Array.isArray(d) ? d.map(tira) : tira(d));
+};
+
 async function rest(path, opts = {}) {
+  if (semExtras && opts.body) opts = { ...opts, body: tiraExtras(opts.body) };
+  try { return await rest0(path, opts); }
+  catch (e) {
+    if (!semExtras && opts.body && /PGRST204|column/i.test(e.message) && CAMPOS_EXTRAS.some(k => e.message.includes(k))) {
+      semExtras = true;
+      console.error("Aviso: faltam as colunas banheiros/suites/extras no Supabase (rode supabase/atualizacao-banheiros.sql). Gravando sem elas.");
+      return rest(path, opts);
+    }
+    throw e;
+  }
+}
+
+async function rest0(path, opts = {}) {
   const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
   const txt = await r.text();
   if (!r.ok) throw new Error(`${opts.method || "GET"} ${path} -> ${r.status} ${txt}`);
   return txt ? JSON.parse(txt) : null;
 }
 
-const CAMPOS_NOVO = ["id","link","fonte","bairro","endereco","preco","m2","quartos","vagas","cond","iptu","estacao","distancia_m","dist_fonte","contato","encontrado","conferido","obs"];
-const CAMPOS_CONFERENCIA = ["conferido","fora_do_ar","preco","cond","iptu","obs","contato"];
+const CAMPOS_NOVO = ["id","link","fonte","bairro","endereco","preco","m2","quartos","banheiros","suites","extras","vagas","cond","iptu","estacao","distancia_m","dist_fonte","contato","encontrado","conferido","obs"];
+const CAMPOS_CONFERENCIA = ["conferido","fora_do_ar","preco","cond","iptu","obs","contato","banheiros","suites","extras"];
 const CAMPOS_LOCAL = ["endereco","estacao","distancia_m","dist_fonte"];
 const pega = (o, ks) => Object.fromEntries(ks.filter(k => k in o).map(k => [k, o[k]]));
 
